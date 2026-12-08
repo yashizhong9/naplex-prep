@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { browser } from "react-dom";
 import { addDays, formatShort, todayISO, weekdayOf } from "@/lib/dates";
 import { DOMAINS } from "@/lib/domains";
@@ -23,7 +23,13 @@ export default function FridayReview() {
   const [questions] = useQuestions();
   const [pending] = usePendingMisses();
   const [range, setRange] = useState<Window>("week");
-  const [status, setStatus] = useState<StatusFilter>("open");
+  // A link like /review#err-<id> (from the Study Helper lookup) shows every entry and scrolls to that one.
+  const [focusId] = useState(() => (window.location.hash.startsWith("#err-") ? window.location.hash.slice(5) : null));
+  const [status, setStatus] = useState<StatusFilter>(focusId ? "all" : "open");
+
+  useEffect(() => {
+    if (focusId) document.getElementById(`err-${focusId}`)?.scrollIntoView({ block: "center" });
+  }, [focusId]);
   const [session, setSession] = useState<QuizSession | null>(null);
 
   const weekStart = addDays(today, -6);
@@ -201,7 +207,7 @@ export default function FridayReview() {
             {listed.map((e) => {
               const q = questions.find((x) => x.id === e.questionId);
               return (
-                <li key={e.id} className="py-3">
+                <li key={e.id} id={`err-${e.id}`} className={`py-3 ${focusId === e.id ? "-mx-2 rounded-lg px-2 ring-2 ring-indigo-400" : ""}`}>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <ReasonBadge reason={e.reason} />
                     {e.snapshot.domains.map((d) => (
@@ -210,7 +216,7 @@ export default function FridayReview() {
                     {e.snapshot.topic && <span className="text-xs font-medium text-slate-700">{e.snapshot.topic}</span>}
                     <span className="text-xs text-slate-500">· {formatShort(e.date)}</span>
                     {e.resolved && <span className="text-xs font-semibold text-emerald-700">· Resolved {e.resolvedAt ? formatShort(e.resolvedAt) : ""}</span>}
-                    {!q && <span className="text-xs text-slate-400">· question deleted</span>}
+                    {!q && <span className="text-xs text-slate-400">· {e.questionId.startsWith("quiz:") ? "from a Study Helper quick quiz" : "question deleted"}</span>}
                   </div>
                   <p className="mt-1 line-clamp-2 text-sm text-slate-800">{e.snapshot.stem}</p>
                   <p className="mt-0.5 text-xs">

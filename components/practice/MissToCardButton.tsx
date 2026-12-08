@@ -22,7 +22,11 @@ export default function MissToCardButton({ entryId, question, today }: Props) {
   const entry = log.find((e) => e.id === entryId);
 
   if (entry?.cardId) {
-    return <span className="text-xs font-medium text-emerald-700">✓ Turned into a flashcard</span>;
+    return (
+      <span className="text-xs font-medium text-emerald-700">
+        {entry.questionId.startsWith("quiz:") ? "✓ From a flashcard (quick quiz)" : "✓ Turned into a flashcard"}
+      </span>
+    );
   }
   if (maintenance) {
     return (

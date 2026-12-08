@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DOMAINS } from "@/lib/domains";
 import { daysBetween, formatShort } from "@/lib/dates";
 import { isNew } from "@/lib/srs";
@@ -13,6 +13,8 @@ interface Props {
   cards: Card[];
   setCards: (next: Card[] | ((prev: Card[]) => Card[])) => void;
   today: string;
+  /** Open and scroll to this card (e.g. from the Study Helper lookup). */
+  focusId?: string;
 }
 
 function dueLabel(card: Card, today: string): string {
@@ -22,9 +24,13 @@ function dueLabel(card: Card, today: string): string {
   return `Next review ${formatShort(card.srs.due)} (in ${days} ${days === 1 ? "day" : "days"})`;
 }
 
-export default function CardList({ cards, setCards, today }: Props) {
+export default function CardList({ cards, setCards, today, focusId }: Props) {
   const [filter, setFilter] = useState<Domain | "all">("all");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(focusId ?? null);
+
+  useEffect(() => {
+    if (focusId) document.getElementById(`card-${focusId}`)?.scrollIntoView({ block: "center" });
+  }, [focusId]);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const shown = filter === "all" ? cards : cards.filter((c) => c.domains.includes(filter));
@@ -68,8 +74,8 @@ export default function CardList({ cards, setCards, today }: Props) {
               />
             </li>
           ) : (
-            <li key={card.id}>
-              <Panel className="p-4">
+            <li key={card.id} id={`card-${card.id}`}>
+              <Panel className={`p-4 ${focusId === card.id ? "ring-2 ring-indigo-400" : ""}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <CardMeta card={card} />

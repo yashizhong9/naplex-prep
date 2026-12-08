@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { bumpActivity } from "@/lib/activity";
-import { formatInterval, isDue, isNew, nextIntervalIfCorrect, review, INTERVALS } from "@/lib/srs";
+import { formatInterval, isNew, nextIntervalIfCorrect, review, reviewQueue, INTERVALS } from "@/lib/srs";
 import type { Card } from "@/lib/types";
 import { Card as Panel } from "@/components/ui";
 import { CardBack, CardFront, CardMeta, Ladder, SourceLine } from "./CardFaces";
@@ -16,20 +16,12 @@ interface Props {
   timerEndsAt?: number;
 }
 
-/** Due reviews first (oldest due date first), then new cards. New cards are skipped in Maintenance Mode. */
-function buildQueue(cards: Card[], today: string, maintenance: boolean): Card[] {
-  const reviews = cards
-    .filter((c) => !isNew(c) && isDue(c, today))
-    .sort((a, b) => (a.srs.due ?? "").localeCompare(b.srs.due ?? ""));
-  const fresh = maintenance ? [] : cards.filter(isNew);
-  return [...reviews, ...fresh];
-}
 
 export default function ReviewSession({ cards, setCards, today, maintenance, timerEndsAt }: Props) {
   const [revealed, setRevealed] = useState(false);
   const [tally, setTally] = useState({ correct: 0, missed: 0 });
 
-  const queue = buildQueue(cards, today, maintenance);
+  const queue = reviewQueue(cards, today, maintenance);
   const current = queue[0];
   const reviewedCount = tally.correct + tally.missed;
 

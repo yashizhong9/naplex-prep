@@ -42,6 +42,15 @@ export function review(srs: SrsState, correct: boolean, today: string): SrsState
   return { reps: srs.reps + 1, due: addDays(today, interval), lastReviewed: today, lapses: srs.lapses };
 }
 
+/** Due reviews first (oldest due date first), then new cards. New cards are skipped in Maintenance Mode. */
+export function reviewQueue(cards: Card[], today: string, maintenance: boolean): Card[] {
+  const reviews = cards
+    .filter((c) => !isNew(c) && isDue(c, today))
+    .sort((a, b) => (a.srs.due ?? "").localeCompare(b.srs.due ?? ""));
+  const fresh = maintenance ? [] : cards.filter(isNew);
+  return [...reviews, ...fresh];
+}
+
 export function formatInterval(days: number): string {
   if (days === 1) return "1 day";
   if (days === MONTHLY) return "30 days";

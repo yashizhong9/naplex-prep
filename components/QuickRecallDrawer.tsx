@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { QUICK_RECALL } from "@/lib/plan";
 
-export type RecallSection = "crcl" | "antidotes" | "warfarin" | "traps";
+export type RecallSection = "inhibitors" | "inducers" | "crcl" | "antidotes" | "warfarin" | "traps";
 
 interface Props {
   open: boolean;
@@ -85,11 +85,11 @@ export default function QuickRecallDrawer({ open, onOpenChange, focusSection = n
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 text-sm">
-          <Section title={cypInhibitors.title} tag={cypInhibitors.mnemonic}>
+          <Section id="inhibitors" title={cypInhibitors.title} tag={cypInhibitors.mnemonic} highlight={open && focusSection === "inhibitors"}>
             <Chips items={cypInhibitors.items} />
           </Section>
 
-          <Section title={cypInducers.title} tag={cypInducers.mnemonic}>
+          <Section id="inducers" title={cypInducers.title} tag={cypInducers.mnemonic} highlight={open && focusSection === "inducers"}>
             <Chips items={cypInducers.items} />
           </Section>
 

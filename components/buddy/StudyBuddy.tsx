@@ -15,6 +15,18 @@ import { STORAGE_KEYS, usePersistentState } from "@/lib/storage";
 import type { Domain, Weekday } from "@/lib/types";
 import type { RecallSection } from "@/components/QuickRecallDrawer";
 import BuddyAvatar from "./BuddyAvatar";
+import LookupTab from "./LookupTab";
+import QuickQuizTab from "./QuickQuizTab";
+import VoiceReviewTab from "./VoiceReviewTab";
+
+type HelperTab = "today" | "lookup" | "voice" | "quiz";
+
+const HELPER_TABS: { id: HelperTab; label: string }[] = [
+  { id: "today", label: "Today" },
+  { id: "lookup", label: "🔎 Lookup" },
+  { id: "voice", label: "🎙️ Voice" },
+  { id: "quiz", label: "⚡ Quiz" },
+];
 
 const EMPTY_DAYS: Partial<Record<Weekday, boolean>> = {};
 const EMPTY_TASKS: Record<string, boolean> = {};
@@ -30,6 +42,7 @@ export default function StudyBuddy({ onOpenRecall }: { onOpenRecall: (section: R
   const weekday = weekdayOf(today);
   const monday = mondayOf(today);
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = usePersistentState<HelperTab>(STORAGE_KEYS.helperTab, "today");
 
   const [cards] = useCards();
   const [maintenance] = useMaintenanceMode();
@@ -85,7 +98,7 @@ export default function StudyBuddy({ onOpenRecall }: { onOpenRecall: (section: R
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="study-buddy-panel"
-        aria-label={open ? "Close study buddy" : `Open study buddy${nudges ? ` (${nudges} reminders)` : ""}`}
+        aria-label={open ? "Close Study Helper" : `Open Study Helper${nudges ? ` (${nudges} reminders)` : ""}`}
         className="relative flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-slate-200 hover:ring-indigo-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300"
       >
         <BuddyAvatar mood={cheers.length ? "cheer" : "happy"} />
@@ -100,101 +113,129 @@ export default function StudyBuddy({ onOpenRecall }: { onOpenRecall: (section: R
         <div
           id="study-buddy-panel"
           role="dialog"
-          aria-label="Study buddy"
-          className="absolute bottom-full right-0 mb-3 max-h-[70vh] w-[min(22rem,calc(100vw-2.5rem))] overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-slate-200"
+          aria-label="Study Helper"
+          className="absolute bottom-full right-0 mb-3 flex max-h-[min(80vh,44rem)] w-[min(26rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200"
         >
-          <div className="flex items-start gap-3">
-            <BuddyAvatar className="h-12 w-12 shrink-0" mood={cheers.length ? "cheer" : "happy"} />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-slate-900">Hi, I&apos;m Pip 💊</p>
-              <p className="text-xs text-slate-500">Your study-plan buddy. I only use your plan and your own progress.</p>
+          <div className="shrink-0 border-b border-slate-100 p-4 pb-3">
+            <div className="flex items-start gap-3">
+              <BuddyAvatar className="h-12 w-12 shrink-0" mood={cheers.length ? "cheer" : "happy"} />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-slate-900">Study Helper · Pip 💊</p>
+                <p className="text-xs text-slate-500">I only use your plan, your cards, the Quick Recall sheet, and your error log.</p>
+              </div>
+              <button type="button" onClick={() => setOpen(false)} className="rounded-md px-1.5 text-slate-400 hover:text-slate-700" aria-label="Close">
+                ✕
+              </button>
             </div>
-            <button type="button" onClick={() => setOpen(false)} className="rounded-md px-1.5 text-slate-400 hover:text-slate-700" aria-label="Close">
-              ✕
-            </button>
+
+            <div role="tablist" aria-label="Study Helper modes" className="mt-3 grid grid-cols-4 gap-1 rounded-lg bg-slate-100 p-1">
+              {HELPER_TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  onClick={() => setTab(t.id)}
+                  className={`rounded-md px-1.5 py-1 text-xs font-semibold transition ${
+                    tab === t.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Today */}
-          <div className={`mt-3 rounded-xl p-3 ${maintenance ? "bg-amber-50 ring-1 ring-amber-200" : "bg-indigo-50"}`}>
-            {maintenance ? (
+          <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-4 pt-3">
+            {tab === "lookup" && <LookupTab onOpenRecall={onOpenRecall} onClose={() => setOpen(false)} />}
+            {tab === "voice" && <VoiceReviewTab />}
+            {tab === "quiz" && <QuickQuizTab />}
+            {tab === "today" && (
               <>
-                <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">Maintenance Mode is on</p>
-                <p className="mt-1 text-sm text-slate-800">Due cards 10 min a day, 10 mixed questions a day. Do not add new cards.</p>
-                <ul className="mt-1.5 space-y-0.5 text-sm">
-                  {MAINTENANCE_TASKS.map((t) => (
-                    <li key={t.id} className={maintDone[t.id] ? "text-slate-400 line-through" : "text-slate-800"}>
-                      {maintDone[t.id] ? "✓" : "○"} {t.label}
-                      {t.time ? ` (${t.time})` : ""}
+                {/* Today */}
+                <div className={`rounded-xl p-3 ${maintenance ? "bg-amber-50 ring-1 ring-amber-200" : "bg-indigo-50"}`}>
+                  {maintenance ? (
+                    <>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">Maintenance Mode is on</p>
+                      <p className="mt-1 text-sm text-slate-800">Due cards 10 min a day, 10 mixed questions a day. Do not add new cards.</p>
+                      <ul className="mt-1.5 space-y-0.5 text-sm">
+                        {MAINTENANCE_TASKS.map((t) => (
+                          <li key={t.id} className={maintDone[t.id] ? "text-slate-400 line-through" : "text-slate-800"}>
+                            {maintDone[t.id] ? "✓" : "○"} {t.label}
+                            {t.time ? ` (${t.time})` : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : row ? (
+                    <>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800">
+                        Today · Template {template.id} · {row.time}
+                      </p>
+                      {sprintTopic && <p className="mt-1 text-sm font-semibold text-slate-900">{sprintTopic}</p>}
+                      <p className={`mt-1 text-sm ${weekDone[weekday] ? "text-slate-400 line-through" : "text-slate-800"}`}>{row.task}</p>
+                      {weekDone[weekday] && <p className="mt-1 text-xs font-medium text-emerald-700">✓ Ticked off on your checklist. Nice work!</p>}
+                      {template.id !== "D" && <p className="mt-1.5 text-xs text-slate-500">This week: {week.focus}</p>}
+                    </>
+                  ) : null}
+                </div>
+
+                {/* Status & cheers */}
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  {pending.length > 0 && (
+                    <li className="text-red-700">
+                      ⚠️ {pending.length} missed {pending.length === 1 ? "question needs" : "questions need"} a reason.{" "}
+                      <Link href="/practice" onClick={() => setOpen(false)} className="font-semibold underline">
+                        Log now
+                      </Link>
+                    </li>
+                  )}
+                  {dueReviews > 0 && (
+                    <li className="text-slate-800">
+                      📚 {dueReviews} {dueReviews === 1 ? "review is" : "reviews are"} due
+                      {newCards > 0 ? ` (+${newCards} new)` : ""}.
+                    </li>
+                  )}
+                  {weekday === "Fri" && (
+                    <li className="text-slate-800">
+                      🗓️ It&apos;s Friday: review the error log and trap list{openMisses ? ` (${openMisses} open)` : ""}.
+                    </li>
+                  )}
+                  {cheers.map((c) => (
+                    <li key={c} className="text-emerald-800">
+                      {c}
                     </li>
                   ))}
+                  {!pending.length && !dueReviews && !cheers.length && weekday !== "Fri" && (
+                    <li className="text-slate-600">Nothing urgent. A good day to get ahead on this week&apos;s topic.</li>
+                  )}
                 </ul>
-              </>
-            ) : row ? (
-              <>
-                <p className="text-xs font-semibold uppercase tracking-wide text-indigo-800">
-                  Today · Template {template.id} · {row.time}
+
+                {/* Quick actions */}
+                <div className="mt-3 space-y-1.5">
+                  <Link href={weak ? `/practice?domain=${weak}` : "/practice"} onClick={() => setOpen(false)} className={action}>
+                    🎯 {weak ? `Quiz my weak domain (${weak})` : "Quiz mixed questions"}
+                    {!weak && <span className="block text-xs font-normal text-slate-500">Your weakest domain appears after checkpoints or ~5+ answers per domain.</span>}
+                  </Link>
+                  <button type="button" onClick={() => onOpenRecall("crcl")} className={action}>
+                    🧮 Open CrCl formula
+                  </button>
+                  <button type="button" onClick={startMaintenanceReview} className={action}>
+                    ⏱️ Start 10-min maintenance review
+                  </button>
+                  {weekday === "Fri" && (
+                    <Link href="/review" onClick={() => setOpen(false)} className={action}>
+                      🔁 Open Friday Review
+                    </Link>
+                  )}
+                </div>
+
+                <p className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
+                  <span className="font-semibold">Plan tip:</span> “{tip}”
                 </p>
-                {sprintTopic && <p className="mt-1 text-sm font-semibold text-slate-900">{sprintTopic}</p>}
-                <p className={`mt-1 text-sm ${weekDone[weekday] ? "text-slate-400 line-through" : "text-slate-800"}`}>{row.task}</p>
-                {weekDone[weekday] && <p className="mt-1 text-xs font-medium text-emerald-700">✓ Ticked off on your checklist. Nice work!</p>}
-                {template.id !== "D" && <p className="mt-1.5 text-xs text-slate-500">This week: {week.focus}</p>}
               </>
-            ) : null}
-          </div>
-
-          {/* Status & cheers */}
-          <ul className="mt-3 space-y-1.5 text-sm">
-            {pending.length > 0 && (
-              <li className="text-red-700">
-                ⚠️ {pending.length} missed {pending.length === 1 ? "question needs" : "questions need"} a reason.{" "}
-                <Link href="/practice" onClick={() => setOpen(false)} className="font-semibold underline">
-                  Log now
-                </Link>
-              </li>
-            )}
-            {dueReviews > 0 && (
-              <li className="text-slate-800">
-                📚 {dueReviews} {dueReviews === 1 ? "review is" : "reviews are"} due
-                {newCards > 0 ? ` (+${newCards} new)` : ""}.
-              </li>
-            )}
-            {weekday === "Fri" && (
-              <li className="text-slate-800">
-                🗓️ It&apos;s Friday: review the error log and trap list{openMisses ? ` (${openMisses} open)` : ""}.
-              </li>
-            )}
-            {cheers.map((c) => (
-              <li key={c} className="text-emerald-800">
-                {c}
-              </li>
-            ))}
-            {!pending.length && !dueReviews && !cheers.length && weekday !== "Fri" && (
-              <li className="text-slate-600">Nothing urgent. A good day to get ahead on this week&apos;s topic.</li>
-            )}
-          </ul>
-
-          {/* Quick actions */}
-          <div className="mt-3 space-y-1.5">
-            <Link href={weak ? `/practice?domain=${weak}` : "/practice"} onClick={() => setOpen(false)} className={action}>
-              🎯 {weak ? `Quiz my weak domain (${weak})` : "Quiz mixed questions"}
-              {!weak && <span className="block text-xs font-normal text-slate-500">Your weakest domain appears after checkpoints or ~5+ answers per domain.</span>}
-            </Link>
-            <button type="button" onClick={() => onOpenRecall("crcl")} className={action}>
-              🧮 Open CrCl formula
-            </button>
-            <button type="button" onClick={startMaintenanceReview} className={action}>
-              ⏱️ Start 10-min maintenance review
-            </button>
-            {weekday === "Fri" && (
-              <Link href="/review" onClick={() => setOpen(false)} className={action}>
-                🔁 Open Friday Review
-              </Link>
             )}
           </div>
-
-          <p className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
-            <span className="font-semibold">Plan tip:</span> “{tip}”
-          </p>
         </div>
       )}
     </>

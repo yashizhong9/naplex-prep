@@ -28,7 +28,8 @@ export default function FlashcardsApp() {
       key={params.toString()}
       week={week}
       startNew={params.get("new") === "1"}
-      startTab={params.get("tab") === "starter" ? "starter" : undefined}
+      startTab={params.get("card") ? "cards" : params.get("tab") === "starter" ? "starter" : undefined}
+      focusCardId={params.get("card") ?? undefined}
       timerEndsAt={Number.isFinite(timer) && timer > 0 ? timer : undefined}
     />
   );
@@ -38,11 +39,13 @@ function FlashcardsView({
   week,
   startNew,
   startTab,
+  focusCardId,
   timerEndsAt,
 }: {
   week: RoadmapWeek | undefined;
   startNew: boolean;
   startTab?: Tab;
+  focusCardId?: string;
   timerEndsAt?: number;
 }) {
   const today = todayISO();
@@ -128,7 +131,7 @@ function FlashcardsView({
         <ReviewSession cards={cards} setCards={setCards} today={today} maintenance={maintenance} timerEndsAt={timerEndsAt} />
       )}
       {tab === "starter" && <StarterDecks cards={cards} today={today} maintenance={maintenance} />}
-      {tab === "cards" && <CardList cards={weekCards} setCards={setCards} today={today} />}
+      {tab === "cards" && <CardList cards={weekCards} setCards={setCards} today={today} focusId={focusCardId} />}
       {tab === "new" &&
         (maintenance ? (
           <p className="rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-700">
