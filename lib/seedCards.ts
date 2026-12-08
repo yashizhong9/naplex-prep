@@ -1,5 +1,5 @@
 import { NEW_SRS } from "./srs";
-import { STARTER_SOURCE } from "./starterDecks";
+import { STARTER_SOURCE } from "./starterCardHelpers";
 import type { Card } from "./types";
 
 /**

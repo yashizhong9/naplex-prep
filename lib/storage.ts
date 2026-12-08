@@ -22,6 +22,8 @@ export const STORAGE_KEYS = {
   lastBackup: "naplex.lastBackup.v1",
   theme: "naplex.theme.v1",
   activity: "naplex.activity.v1",
+  /** Starter deck id -> "active" | "paused". Missing = not set up yet (first run). */
+  deckStatus: "naplex.deckStatus.v1",
   /** Template A keeps its Phase 1 key so existing ticks carry over. */
   templateChecklist: (template: string, monday: string) => `naplex.template${template}.${monday}`,
   maintenanceChecklist: (day: string) => `naplex.maintenanceDay.${day}`,

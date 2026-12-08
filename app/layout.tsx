@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import FloatingDock from "@/components/FloatingDock";
+import StarterDeckInit from "@/components/StarterDeckInit";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-6 sm:px-6">{children}</main>
         <FloatingDock />
+        <StarterDeckInit />
       </body>
     </html>
   );

@@ -1,44 +1,21 @@
-import { NEW_SRS } from "./srs";
-import type { BasicCard, Card, Domain, DrugCard } from "./types";
+import { cardBuilders, STARTER_SOURCE, type TermId } from "./starterCardHelpers";
+import { T3_DECKS } from "./starterDecksT3";
+import { T4_DECKS } from "./starterDecksT4";
+import { T5_DECKS } from "./starterDecksT5";
+import { T6_DECKS } from "./starterDecksT6";
+import type { Card, Domain } from "./types";
 
 /**
- * Pre-term starter decks for Spring 2027 (Trimester 2), following page 5 of the study plan.
+ * Pre-built starter decks for Trimesters 2–6, following the roadmap weeks on pages 5–9 of the study plan
+ * and grouped by RxPrep-style chapter topics. T3–T6 decks live in sibling files (starterDecksT3.ts … T6.ts).
  *
- * Content uses standard reference values (FDA OTC Drug Facts labeling, USP definitions, standard
- * pharmaceutics/calculations texts). It was NOT taken from your PMD syllabus, so every card carries
- * STARTER_SOURCE and the "Verify vs. notes" badge until you edit it after checking your course notes.
+ * Content uses standard reference values (FDA labeling, USP chapters, major guidelines). It was NOT taken
+ * from your PMD syllabus, so every card carries STARTER_SOURCE and the "Verify vs. notes" badge until you
+ * edit it after checking your course notes.
  */
-export const STARTER_SOURCE = "Pre-Term Starter (Verify w/ PMD Syllabus)";
+export { STARTER_SOURCE };
 
-function qa(id: string, week: number, domains: Domain[], front: string, back: string, trap = ""): BasicCard {
-  return {
-    id: `starter-${id}`,
-    kind: "basic",
-    domains,
-    front,
-    back,
-    trap,
-    source: STARTER_SOURCE,
-    needsVerification: true,
-    weekId: `t2-w${week}`,
-    srs: NEW_SRS,
-  };
-}
-
-type DrugParts = Omit<DrugCard, "id" | "kind" | "domains" | "source" | "needsVerification" | "weekId" | "srs" | "createdAt">;
-
-function drug(id: string, week: number, domains: Domain[], parts: DrugParts): DrugCard {
-  return {
-    id: `starter-${id}`,
-    kind: "drug",
-    domains,
-    source: STARTER_SOURCE,
-    needsVerification: true,
-    weekId: `t2-w${week}`,
-    srs: NEW_SRS,
-    ...parts,
-  };
-}
+const { qa, drug } = cardBuilders("t2");
 
 // ---------------------------------------------------------------------------
 // PMD 626 Calculations (D1). Week 1 (CrCl, IBW, AdjBW, BSA, corrected Ca, ANC) is the Phase 1 seed deck.
@@ -253,6 +230,30 @@ const PHARMACEUTICS: Card[] = [
     "Alkalinizing the urine (e.g. sodium bicarbonate) ionizes a weak acid such as salicylate in the renal tubule, so less is reabsorbed and more is excreted.\nAcidic urine does the same for weak bases.",
     "The ionized form is 'trapped' in the urine.",
   ),
+  qa(
+    "noyes-whitney",
+    7,
+    ["D1"],
+    "Noyes-Whitney: what speeds up dissolution of a solid drug?",
+    "Dissolution rate rises with:\n• Larger surface area (smaller particles, micronization)\n• Higher solubility of the drug in the diffusion layer (e.g., a salt form)\n• Thinner diffusion layer (more agitation)\nIt falls as the drug concentration in the bulk fluid rises.",
+    "Smaller particle size = MORE surface area = FASTER dissolution.",
+  ),
+  qa(
+    "suspension-emulsion",
+    6,
+    ["D1", "D2"],
+    "Solution vs suspension vs emulsion?",
+    "Solution: drug fully dissolved (one phase); fastest oral absorption of liquids.\nSuspension: solid particles dispersed in a liquid; must be shaken well before each dose.\nEmulsion: one liquid dispersed in another (oil-in-water or water-in-oil) with an emulsifying agent.",
+    "\"Shake well\" is the key counseling point for suspensions (uneven dosing otherwise).",
+  ),
+  qa(
+    "excipients",
+    6,
+    ["D1", "D2"],
+    "Why do excipients matter clinically?",
+    "\"Inactive\" ingredients can still cause problems: lactose (intolerance), dyes such as tartrazine (sensitivity), alcohol (children, disulfiram/metronidazole), benzyl alcohol (neonates: gasping syndrome), sugar (diabetes), and gluten or peanut-derived oils (allergy).",
+    "Check excipients when a patient reacts to one brand or generic but not another.",
+  ),
 ];
 
 // ---------------------------------------------------------------------------
@@ -445,11 +446,158 @@ const OTC: Card[] = [
     "General self-care exclusions: when do you refer instead of recommending an OTC product?",
     "Symptoms that are severe, last beyond the label limits, or keep coming back; signs of a serious condition; when an OTC product could mask a more serious problem; and high-risk patients (pregnant or breastfeeding, infants, older adults with several conditions or medicines) when no product is clearly appropriate.",
   ),
+  // Week 11: supplements, herbals, interactions
+  qa(
+    "dshea",
+    11,
+    ["D4", "D3"],
+    "How are dietary supplements regulated in the US?",
+    "Under DSHEA (1994) supplements are regulated as foods, not drugs: no FDA approval for safety or efficacy before marketing. Labels may make structure/function claims (with a disclaimer) but not claims to treat or cure disease.\nA USP Verified mark means the product contains what the label says and meets quality standards; it does not mean the product works.",
+    "\"Natural\" ≠ safe, and FDA does not pre-approve supplements.",
+  ),
+  qa(
+    "st-johns-wort",
+    11,
+    ["D3"],
+    "St. John's wort: the two big interaction problems?",
+    "1. Induces CYP3A4 and P-gp → lowers levels of oral contraceptives (breakthrough bleeding, pregnancy), cyclosporine/tacrolimus, warfarin, many HIV antiretrovirals, digoxin.\n2. Serotonergic → serotonin syndrome with SSRIs, SNRIs, triptans, tramadol.",
+    "Always ask about herbals before an OC, transplant drug, or antidepressant.",
+  ),
+  qa(
+    "bleeding-herbals",
+    11,
+    ["D3"],
+    "Which supplements raise bleeding risk with warfarin or antiplatelets?",
+    "The \"4 G's\": ginkgo, garlic, ginger, ginseng (ginseng may also lower the INR). Also fish oil (high doses), vitamin E (high doses), and dong quai.",
+    "Many are stopped before surgery for the same reason.",
+  ),
+  qa(
+    "red-yeast-rice",
+    11,
+    ["D3"],
+    "Red yeast rice: why does it matter?",
+    "It contains monacolin K, which is chemically identical to lovastatin. It carries the same myopathy and CYP3A4 interaction risks as a statin, and the amount varies between products.",
+    "A patient on a statin plus red yeast rice is effectively on two statins.",
+  ),
+  qa(
+    "kava",
+    11,
+    ["D3"],
+    "Kava and black cohosh: the key safety concern?",
+    "Both have reports of hepatotoxicity. Kava also adds to CNS depression with alcohol, benzodiazepines, and other sedatives.",
+    "Supplement + new jaundice or dark urine → think liver injury.",
+  ),
+];
+
+// ---------------------------------------------------------------------------
+// Communication, counseling & ethics (D4): week 12.
+
+const ETHICS: Card[] = [
+  qa(
+    "ethics-principles",
+    12,
+    ["D4"],
+    "The four core principles of biomedical ethics?",
+    "Autonomy: respect the patient's right to make informed decisions.\nBeneficence: act in the patient's best interest.\nNonmaleficence: do no harm.\nJustice: fair distribution of care and resources.\nRelated: veracity (truthfulness) and fidelity (keeping promises).",
+    "Patient refuses a recommended drug after counseling = autonomy wins over beneficence.",
+  ),
+  qa(
+    "informed-consent",
+    12,
+    ["D4"],
+    "What makes consent truly informed?",
+    "The patient has decision-making capacity, gets adequate disclosure (nature, benefits, risks, alternatives, including no treatment), understands it, and decides voluntarily (no coercion).",
+    "Capacity is a clinical judgment for a specific decision; competence is a legal determination by a court.",
+  ),
+  qa(
+    "confidentiality",
+    12,
+    ["D4"],
+    "HIPAA: what is PHI and what is the 'minimum necessary' rule?",
+    "PHI = individually identifiable health information (name, DOB, address, Rx history, etc.) in any form.\nMinimum necessary: use or disclose only the least PHI needed for the purpose. It does not apply to disclosures for treatment.\nPatients have a right to access their records and to receive a Notice of Privacy Practices.",
+    "Treatment, payment, and operations (TPO) disclosures do not need separate patient authorization.",
+  ),
+  qa(
+    "conscientious-objection",
+    12,
+    ["D4"],
+    "A pharmacist has a moral objection to dispensing a drug. What is the professional standard?",
+    "APhA policy: the pharmacist may step away from participating, but the system must ensure the patient still gets the therapy (another pharmacist or a referral) without obstruction or judgment. State laws differ.",
+    "Stepping away is allowed; blocking access is not.",
+  ),
+  qa(
+    "three-prime",
+    12,
+    ["D4"],
+    "The Indian Health Service 'three prime questions' for counseling a new prescription?",
+    "1. What did your doctor tell you the medication is for?\n2. How did your doctor tell you to take it?\n3. What did your doctor tell you to expect?\nThen fill in gaps and finish with a final verification (teach-back).",
+    "They are open-ended on purpose: yes/no questions hide gaps in understanding.",
+  ),
+  qa(
+    "teach-back",
+    12,
+    ["D4"],
+    "What is the teach-back method?",
+    "Ask the patient to explain or show, in their own words, how they will use the medicine (\"Just to make sure I explained it clearly, can you tell me how you'll take this?\"). Re-teach anything missed and check again.",
+    "Teach-back tests how well YOU explained, not the patient. \"Do you understand?\" is not teach-back.",
+  ),
+  qa(
+    "open-ended",
+    12,
+    ["D4"],
+    "Open-ended vs closed-ended questions: when to use each?",
+    "Open-ended (\"How have you been taking your inhaler?\") gathers more information and starts the conversation.\nClosed-ended (\"Do you take it every day?\") confirms specific facts.\nStart open, then narrow with closed questions.",
+    "Avoid leading questions (\"You're not missing doses, are you?\").",
+  ),
+  qa(
+    "mi-oars",
+    12,
+    ["D4"],
+    "Motivational interviewing: what are the OARS skills?",
+    "Open-ended questions\nAffirmations\nReflective listening\nSummarizing\nThe goal is to draw out the patient's own reasons for change rather than lecture.",
+    "Arguing for change builds resistance; reflect the patient's ambivalence instead.",
+  ),
+  qa(
+    "stages-of-change",
+    12,
+    ["D4"],
+    "Stages of change (transtheoretical model)?",
+    "Precontemplation (not considering change within 6 months) → Contemplation (thinking about it within 6 months) → Preparation (planning within 30 days) → Action (changed, < 6 months) → Maintenance (> 6 months). Relapse can happen at any point.",
+    "Match the intervention to the stage: don't hand a quit date to someone in precontemplation.",
+  ),
+  qa(
+    "health-literacy",
+    12,
+    ["D4"],
+    "Counseling a patient with limited health literacy?",
+    "Use plain language and no jargon, limit to 2–3 key points, use pictures or demonstrations, check understanding with teach-back, and give simple written materials. Use a professional medical interpreter for limited English proficiency, not family members.",
+    "Education level does not predict health literacy, so use universal precautions with everyone.",
+  ),
+  qa(
+    "empathy",
+    12,
+    ["D4"],
+    "What does an empathic response look like?",
+    "Recognize and reflect the patient's feeling without judging or fixing it right away: \"It sounds like you're worried these side effects will keep you from working.\" Then move to problem-solving.",
+    "Reassurance (\"Don't worry, it'll be fine\") dismisses the feeling, so it is not empathy.",
+  ),
+  qa(
+    "sbar",
+    12,
+    ["D4", "D5"],
+    "What is SBAR?",
+    "A structured way to communicate with another provider:\nSituation: what is happening now\nBackground: relevant history\nAssessment: what you think the problem is\nRecommendation: what you want done",
+    "Lead with your recommendation clearly; don't make the prescriber guess.",
+  ),
 ];
 
 export interface StarterDeck {
   id: string;
+  /** Trimester the deck belongs to (Spring 2027 = t2 … Summer 2028 = t6). */
+  term: TermId;
   title: string;
+  /** RxPrep-style chapter topic(s) the deck lines up with. */
+  chapter: string;
   course: string;
   domains: Domain[];
   description: string;
@@ -458,10 +606,12 @@ export interface StarterDeck {
   includesSeedWeek1?: boolean;
 }
 
-export const STARTER_DECKS: StarterDeck[] = [
+const T2_DECKS: StarterDeck[] = [
   {
     id: "calc",
+    term: "t2",
     title: "PMD 626 Calculations",
+    chapter: "Calculations",
     course: "PMD 626 · weeks 2–5",
     domains: ["D1"],
     description: "% w/v, ratio strength, ppm, C1V1 = C2V2, mEq, osmolarity, alligation, IV and drip rates, days supply, weight- and BSA-based dosing.",
@@ -470,20 +620,47 @@ export const STARTER_DECKS: StarterDeck[] = [
   },
   {
     id: "pharmaceutics",
+    term: "t2",
     title: "Pharmaceutics & Compounding Basics",
+    chapter: "Pharmaceutics / Drug Formulations",
     course: "Spring 2027 weeks 6–7",
     domains: ["D1", "D2"],
-    description: "Dosage forms and routes, bioavailability and first pass, storage and stability, Henderson-Hasselbalch, pKa and ionization.",
+    description: "Dosage forms and routes, bioavailability and first pass, dissolution, excipients, storage and stability, Henderson-Hasselbalch, pKa and ionization.",
     cards: PHARMACEUTICS,
   },
   {
     id: "otc",
+    term: "t2",
     title: "PMD 624 OTC & Self-Care",
-    course: "PMD 624 · weeks 8–10",
+    chapter: "Self-Care / OTC + Dietary Supplements",
+    course: "PMD 624 · weeks 8–11",
     domains: ["D3", "D4"],
-    description: "Acetaminophen limits, NSAID cautions, decongestants and HTN, antihistamines, GERD, diarrhea, constipation, smoking cessation, red-flag referrals.",
+    description: "Acetaminophen limits, NSAID cautions, decongestants and HTN, antihistamines, GERD, diarrhea, constipation, smoking cessation, red-flag referrals, supplement interactions.",
     cards: OTC,
+  },
+  {
+    id: "ethics",
+    term: "t2",
+    title: "Communication, Counseling & Ethics",
+    chapter: "Communication / Ethics",
+    course: "Spring 2027 week 12",
+    domains: ["D4"],
+    description: "Bioethics principles, informed consent, HIPAA, conscientious objection, three prime questions, teach-back, motivational interviewing, health literacy, SBAR.",
+    cards: ETHICS,
   },
 ];
 
+export const STARTER_DECKS: StarterDeck[] = [...T2_DECKS, ...T3_DECKS, ...T4_DECKS, ...T5_DECKS, ...T6_DECKS];
+
 export const ALL_STARTER_CARDS: Card[] = STARTER_DECKS.flatMap((d) => d.cards);
+
+export const TERM_LABELS: Record<TermId, string> = {
+  t2: "Spring 2027 · Trimester 2",
+  t3: "Summer 2027 · Trimester 3",
+  t4: "Fall 2027 · Trimester 4",
+  t5: "Spring 2028 · Trimester 5",
+  t6: "Summer 2028 · Trimester 6",
+};
+
+/** Decks that are active (in the due queue) the first time the app runs. Everything else starts paused. */
+export const DEFAULT_ACTIVE_TERMS: TermId[] = ["t2"];
